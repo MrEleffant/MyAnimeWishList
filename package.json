@@ -1,0 +1,20 @@
+{
+  "name": "myanimewishlist",
+  "version": "1.0.0",
+  "description": "Suivre les ajouts journaliers et saisonniers d’animes",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "discord.js": "^14.18.0",
+    "dotenv": "^17.3.1",
+    "env": "^0.0.2",
+    "node-cron": "^3.0.3",
+    "puppeteer": "^24.40.0",
+    "sharp": "^0.33.5"
+  }
+}
