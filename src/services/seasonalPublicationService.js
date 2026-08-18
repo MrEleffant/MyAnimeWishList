@@ -16,6 +16,7 @@ const {
     sanitizeChannelName,
     getAnimeTagNames,
     buildForumAvailableTags,
+    mergeForumAvailableTags,
 } = require("../utils/forumTags");
 
 async function readSeasonalData() {
@@ -121,7 +122,13 @@ async function publishSeasonalForumIfNewSeason(client) {
             defaultForumLayout: ForumLayoutType.GalleryView,
         });
     } else {
+        const mergedTags = mergeForumAvailableTags(
+            seasonForumChannel.availableTags,
+            buildForumAvailableTags(currentSeasonAnimes)
+        );
+
         await seasonForumChannel.edit({
+            availableTags: mergedTags,
             defaultReactionEmoji: {
                 emojiName: "🔥",
             },

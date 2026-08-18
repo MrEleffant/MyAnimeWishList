@@ -1,0 +1,9 @@
+services:
+  bot:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./src/data:/app/src/data
+    shm_size: '1gb'
+    restart: unless-stopped

@@ -1,7 +1,7 @@
-const puppeteer = require("puppeteer");
+const { launchBrowser } = require("../utils/browser");
 
 async function scrapeDailyAnimePlanning() {
-    const browser = await puppeteer.launch({ headless: true });
+    const browser = await launchBrowser();
     const page = await browser.newPage();
     const currentDayKey = new Intl.DateTimeFormat("fr-FR", {
         timeZone: "Europe/Paris",
@@ -28,10 +28,8 @@ async function scrapeDailyAnimePlanning() {
         const dayDate =
             selectedRow.querySelector("p")?.textContent?.trim() || null;
 
-        const extractCardsByType = (cardType) => {
-            const cards = Array.from(
-                selectedRow.querySelectorAll(`.planning-card[data-card-type="${cardType}"]`)
-            );
+        const extractAnimeCards = () => {
+            const cards = Array.from(selectedRow.querySelectorAll('.planning-card[data-card-type="Anime"]'));
             const entriesByTitle = new Map();
 
             cards.forEach((card) => {
@@ -55,14 +53,17 @@ async function scrapeDailyAnimePlanning() {
                     .filter(Boolean);
 
                 const time = infoTexts[0] || null;
-                const secondaryInfo = infoTexts[1] || null;
+                const season = infoTexts[1] || null;
 
                 const language =
                     card.getAttribute("data-carte-langue")?.trim() ||
                     card.querySelector(".flag-icon")?.getAttribute("title")?.trim() ||
+                    card.querySelector(".flag-icon")?.getAttribute("alt")?.trim() ||
                     null;
 
+                const languageIcon = card.querySelector(".flag-icon")?.getAttribute("src") || null;
                 const key = title.toLowerCase();
+
                 if (!entriesByTitle.has(key)) {
                     entriesByTitle.set(key, {
                         title,
@@ -70,30 +71,33 @@ async function scrapeDailyAnimePlanning() {
                         image,
                         dayName,
                         dayDate,
-                        season: cardType === "Anime" ? secondaryInfo : null,
-                        cardType,
-                        schedules: [],
+                        releases: [],
                     });
                 }
 
                 const entry = entriesByTitle.get(key);
-                if (!entry.season && secondaryInfo && cardType === "Anime") {
-                    entry.season = secondaryInfo;
+                if (!entry.image && image) {
+                    entry.image = image;
+                }
+                if (!entry.link && link) {
+                    entry.link = link;
                 }
 
-                if (language || time) {
-                    const exists = entry.schedules.some(
-                        (schedule) =>
-                            schedule.language === (language || null) &&
-                            schedule.time === (time || null)
-                    );
+                const duplicate = entry.releases.some(
+                    (release) =>
+                        release.time === (time || null) &&
+                        release.language === (language || null) &&
+                        release.season === (season || null)
+                );
 
-                    if (!exists) {
-                        entry.schedules.push({
-                            language: language || null,
-                            time: time || null,
-                        });
-                    }
+                if (!duplicate) {
+                    entry.releases.push({
+                        time,
+                        season,
+                        language,
+                        languageIcon,
+                        link,
+                    });
                 }
             });
 
@@ -104,8 +108,7 @@ async function scrapeDailyAnimePlanning() {
             requestedDay: dayKey,
             dayName,
             dayDate,
-            animes: extractCardsByType("Anime"),
-            scans: extractCardsByType("Scan"),
+            animes: extractAnimeCards(),
         };
     }, currentDayKey);
 
@@ -121,7 +124,6 @@ if (require.main === module) {
         .then((result) => {
             console.log("Planning journalier récupéré:", result.dayName, result.dayDate, `(cible ${result.requestedDay})`);
             console.log("Nombre d'animes:", result.animes.length);
-            console.log("Nombre de scans:", result.scans.length);
         })
         .catch((error) => {
             console.error("Erreur pendant le scraping journalier:", error);

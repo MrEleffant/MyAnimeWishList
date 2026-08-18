@@ -62,6 +62,8 @@ src/
 	- Créer des fils/posts
 	- Envoyer des messages
 	- Intégrer des liens
+- Sur Linux/ARM ou en environnement serveur, Chrome/Chromium système peut être utilisé automatiquement.
+- Si besoin, renseigne `PUPPETEER_EXECUTABLE_PATH` ou `CHROME_BIN` pour forcer un navigateur précis.
 
 ## Installation
 

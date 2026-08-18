@@ -1,9 +1,9 @@
-const puppeteer = require("puppeteer");
 const fs = require("fs/promises");
 const path = require("path");
+const { launchBrowser } = require("../utils/browser");
 
 async function scrapeSeasonalAnime() {
-    const browser = await puppeteer.launch({ headless: true });
+    const browser = await launchBrowser();
     const page = await browser.newPage();
     const outputPath = path.join(__dirname, "..", "data", "seasonal.json");
     let existingData = {};

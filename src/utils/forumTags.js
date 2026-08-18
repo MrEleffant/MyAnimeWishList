@@ -53,9 +53,56 @@ function buildForumAvailableTags(animes) {
     return orderedUnique.map((name) => ({ name, moderated: false }));
 }
 
+function mergeForumAvailableTags(existingTags, newTags) {
+    const merged = [];
+    const seen = new Set();
+
+    for (const tag of [
+        ...(Array.isArray(existingTags) ? existingTags : []),
+        ...(Array.isArray(newTags) ? newTags : []),
+    ]) {
+        const name = normalizeTagName(tag?.name);
+        if (!name) {
+            continue;
+        }
+
+        const key = name.toLowerCase();
+        if (seen.has(key)) {
+            continue;
+        }
+
+        seen.add(key);
+
+        if (tag?.id) {
+            merged.push({
+                id: tag.id,
+                name,
+                moderated: Boolean(tag.moderated),
+                emojiId: tag.emojiId ?? null,
+                emojiName: tag.emojiName ?? null,
+            });
+        } else {
+            merged.push({
+                name,
+                moderated: Boolean(tag?.moderated),
+                emojiId: tag?.emojiId ?? null,
+                emojiName: tag?.emojiName ?? null,
+            });
+        }
+
+        if (merged.length >= MAX_FORUM_TAGS) {
+            break;
+        }
+    }
+
+    return merged;
+}
+
 module.exports = {
+    MAX_FORUM_TAGS,
     MAX_APPLIED_TAGS,
     sanitizeChannelName,
     getAnimeTagNames,
     buildForumAvailableTags,
+    mergeForumAvailableTags,
 };
